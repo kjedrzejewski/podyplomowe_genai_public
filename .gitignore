@@ -1,4 +1,18 @@
 .DS_Store
 .venv
 **/__pycache__
-workspaces/main/008-02. RAG-data/weaviate_data/*
+workspaces/main/009-02. RAG-data/weaviate_data/*
+
+# klucze API (instrukcja w workspaces/main/000-01. Docker i notebooki.md) - nie trafiają do repo
+.env
+
+# sesja Claude Code z kontenera (logowanie, historia rozmów) - nie trafia do repo
+.claude-home/*
+!.claude-home/.gitkeep
+
+# modele pobrane do folderu projektu (nawet kilka GB) - nie trafiają do repo
+models/*
+!models/.gitkeep
+
+# serwer basal działający na hoście (basal.sh): środowisko, model i logi - nie trafiają do repo
+/basal/

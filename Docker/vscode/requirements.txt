@@ -8,13 +8,12 @@ openai-agents
 ollama
 
 # === LLM Frameworks ===
-langchain
-langchain_community
-langchain-openai
 pydantic
 pydantic-ai
 pydantic-ai-slim[mcp]
 dspy-ai
+# optymalizator MIPROv2 (011-01) wymaga biblioteki optuna
+dspy[optuna]
 llama-index-core
 llama-index-llms-openai-like
 llama-index-llms-ollama
@@ -30,7 +29,8 @@ transformers
 # === Embeddings & Vector Search ===
 sentence-transformers
 faiss-cpu
-weaviate-client
+# bez dolnej granicy instalator cofa klienta do wersji 3.x (konflikt o httpx), a 009-02 korzysta z API v4
+weaviate-client>=4.25
 
 # === Hugging Face Ecosystem ===
 huggingface_hub
@@ -44,8 +44,7 @@ Pillow
 
 # === External Data Sources ===
 wikipedia-api
-fandom-py
-ddgs
+beautifulsoup4
 
 # === Utilities ===
 faker

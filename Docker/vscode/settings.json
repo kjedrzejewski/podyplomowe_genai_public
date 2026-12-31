@@ -1,5 +1,7 @@
 {
     "python.defaultInterpreterPath": "/home/coder/genai_venv/bin/python3",
     "python.venvPath": "/home/coder/genai_venv",
-    "workbench.colorTheme": "Default Dark+"
+    "workbench.colorTheme": "Default Dark+",
+    // Bez pytania o zaufanie do folderu - są w nim tylko materiały z kursu
+    "security.workspace.trust.enabled": false
 }

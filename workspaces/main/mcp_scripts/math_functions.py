@@ -1,10 +1,10 @@
 import os
 import math
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 import json
 
 port = int(os.getenv("MCP_PORT"))
-mcp = FastMCP("SimpleServer", port=port, host="0.0.0.0")
+mcp = MCPServer("SimpleServer")
 
 
 @mcp.tool()
@@ -106,4 +106,4 @@ def get_symbol(symbol_name: str) -> str:
     return symbols.get(symbol_name)
 
 
-mcp.run(transport = "sse")
+mcp.run(transport = "streamable-http", host = "0.0.0.0", port = port)

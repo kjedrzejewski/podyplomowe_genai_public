@@ -8,14 +8,19 @@ services:
       - 127.0.0.1:8080:8080
     volumes:
       - ./workspaces:/home/coder/workspaces
+      # sesja Claude Code (logowanie, historia rozmów) trzymana w folderze projektu - przetrwa odtworzenie kontenera
+      - ./.claude-home:/home/coder/.claude
+      # modele pobrane do ~/models trzymane w folderze projektu - przetrwają odtworzenie kontenera
+      - ./models:/home/coder/models
     environment:
-      - DEFAULT_WORKSPACE=/home/coder/workspaces/test
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - HUGGINGFACE_HUB_TOKEN=${HUGGINGFACE_HUB_TOKEN}
       - HF_TOKEN=${HUGGINGFACE_HUB_TOKEN}
-      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      # dzięki temu także plik .claude.json trafia do folderu .claude-home
+      - CLAUDE_CONFIG_DIR=/home/coder/.claude
     extra_hosts:
+      # usługi działające na hoście, poza Dockerem: Ollama (port 11434) i basal (port 22725, uruchamiany przez ./basal.sh)
       - "host.docker.internal:host-gateway"
   mcp:
     build:

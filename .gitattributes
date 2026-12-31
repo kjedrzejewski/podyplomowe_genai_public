@@ -1,0 +1,3 @@
+# Skrypty .sh działają w kontenerze, czyli w Linuksie, a git w Windowsie zapisuje pliki
+# z innymi końcami linii i taki skrypt się nie uruchamia. Ta linia tego pilnuje
+*.sh text eol=lf
