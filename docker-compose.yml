@@ -1,34 +1,52 @@
+# Środowisko do notebooków z kursu (opis: workspaces/main/000-01. Docker i notebooki.md)
+# Uruchomienie: docker compose up --build
+
+# te same usługi importuje stąd docker-compose-with-weaviate.yml, więc zmiany działają w obu środowiskach
 services:
+  # VS Code z Pythonem i bibliotekami kursu - tu otwieramy i uruchamiamy notebooki
   code-server:
     build:
       context: ./Docker/vscode
       dockerfile: Dockerfile
     container_name: vscode_container
     ports:
+      # VS Code w przeglądarce: http://localhost:8080 (gdy ten port jest zajęty, zmień pierwsze 8080, np. na 8081)
+      # nie ma tu hasła, a 127.0.0.1 sprawia, że wejść można tylko z tego komputera
       - 127.0.0.1:8080:8080
     volumes:
+      # notebooki i dane - zmiany zrobione w kontenerze od razu są na dysku komputera
       - ./workspaces:/home/coder/workspaces
       # sesja Claude Code (logowanie, historia rozmów) trzymana w folderze projektu - przetrwa odtworzenie kontenera
       - ./.claude-home:/home/coder/.claude
       # modele pobrane do ~/models trzymane w folderze projektu - przetrwają odtworzenie kontenera
       - ./models:/home/coder/models
     environment:
+      # wartości w ${...} pochodzą ze zmiennych środowiskowych komputera albo z pliku .env obok tego pliku
+      # klucz do OpenAI - potrzebny w prawie wszystkich notebookach
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # token do Hugging Face - do generowania obrazów (004 i 007-02)
       - HUGGINGFACE_HUB_TOKEN=${HUGGINGFACE_HUB_TOKEN}
+      # ten sam token pod nazwą, której szukają biblioteki Hugging Face
       - HF_TOKEN=${HUGGINGFACE_HUB_TOKEN}
+      # klucz do Google - do przykładów z Gemini w 007-01
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       # dzięki temu także plik .claude.json trafia do folderu .claude-home
       - CLAUDE_CONFIG_DIR=/home/coder/.claude
     extra_hosts:
       # usługi działające na hoście, poza Dockerem: Ollama (port 11434) i basal (port 22725, uruchamiany przez ./basal.sh)
       - "host.docker.internal:host-gateway"
+
+  # serwer MCP z narzędziami matematycznymi - łączy się z nim notebook 008-01 (http://mcp:8801/mcp)
   mcp:
     build:
       context: ./Docker/mcp
       dockerfile: Dockerfile
     container_name: mcp
     volumes:
+      # skrypty serwerów MCP - po zmianie wystarczy ponownie uruchomić kontener, bez budowania obrazu
       - ./workspaces/main/mcp_scripts:/app/scripts
     environment:
+      # port, na którym działa serwer
       - MCP_PORT=8801
+    # skrypt Pythona, który jest tym serwerem
     command: ["/app/scripts/math_functions.py"]

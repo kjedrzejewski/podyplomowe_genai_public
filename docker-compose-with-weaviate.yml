@@ -1,55 +1,40 @@
+# Środowisko do notebooka 009-02: to samo co w docker-compose.yml i dodatkowo baza wektorowa Weaviate
+# (opis: workspaces/main/000-01. Docker i notebooki.md)
+# Uruchomienie: docker compose -f docker-compose-with-weaviate.yml up --build
+
+# import usług code-server i mcp - ich ustawienia zmieniamy tylko w docker-compose.yml
+include:
+  - docker-compose.yml
+
 services:
-  code-server:
-    build:
-      context: ./Docker/vscode
-      dockerfile: Dockerfile
-    container_name: vscode_container
-    ports:
-      - 127.0.0.1:8080:8080
-    volumes:
-      - ./workspaces:/home/coder/workspaces
-      # sesja Claude Code (logowanie, historia rozmów) trzymana w folderze projektu - przetrwa odtworzenie kontenera
-      - ./.claude-home:/home/coder/.claude
-      # modele pobrane do ~/models trzymane w folderze projektu - przetrwają odtworzenie kontenera
-      - ./models:/home/coder/models
-    environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - HUGGINGFACE_HUB_TOKEN=${HUGGINGFACE_HUB_TOKEN}
-      - HF_TOKEN=${HUGGINGFACE_HUB_TOKEN}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
-      # dzięki temu także plik .claude.json trafia do folderu .claude-home
-      - CLAUDE_CONFIG_DIR=/home/coder/.claude
-    extra_hosts:
-      # usługi działające na hoście, poza Dockerem: Ollama (port 11434) i basal (port 22725, uruchamiany przez ./basal.sh)
-      - "host.docker.internal:host-gateway"
-  mcp:
-    build:
-      context: ./Docker/mcp
-      dockerfile: Dockerfile
-    container_name: mcp
-    volumes:
-      - ./workspaces/main/mcp_scripts:/app/scripts
-    environment:
-      - MCP_PORT=8801
-    command: ["/app/scripts/math_functions.py"]
+  # baza wektorowa, czyli taka, która wyszukuje teksty podobne pod względem znaczenia
+  # notebook łączy się z nią pod nazwą weaviate, port 8080
   weaviate:
     image: semitechnologies/weaviate:1.41.3
     container_name: weaviate
     environment:
+      # tyle wyników zwraca zapytanie, w którym nie podamy limitu
       - QUERY_DEFAULTS_LIMIT=25
+      # dostęp bez klucza - wystarczy, bo z bazą łączą się tylko kontenery z tego środowiska
       - AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED=true
+      # folder z danymi w kontenerze, ten sam co niżej w volumes
       - PERSISTENCE_DATA_PATH=/var/lib/weaviate
-      - DEFAULT_VECTORIZER_MODULE=text2vec-transformers
+      # moduł do zamiany tekstów na wektory i adres usługi z modelem, która to robi (na końcu pliku)
       - ENABLE_MODULES=text2vec-transformers
       - TRANSFORMERS_INFERENCE_API=http://t2v-transformers:8080
+      # stała nazwa serwera bazy - domyślna zmieniałaby się przy każdym odtworzeniu kontenera
       - CLUSTER_HOSTNAME=node1
     volumes:
+      # dane bazy trzymane w folderze projektu - przetrwają odtworzenie kontenera
       - ./workspaces/main/009-02. RAG-data/weaviate_data:/var/lib/weaviate
     depends_on:
+      # usługa z modelem startuje przed bazą
       - t2v-transformers
+
+  # mały model językowy, który zamienia teksty na wektory; zna wiele języków, także polski
   t2v-transformers:
     image: semitechnologies/transformers-inference:sentence-transformers-paraphrase-multilingual-MiniLM-L12-v2
     container_name: t2v-transformers
     environment:
+      # 0 - model działa na procesorze, bez karty graficznej
       - ENABLE_CUDA=0
-
